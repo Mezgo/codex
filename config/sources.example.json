@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2000-01-01T00:00:00Z",
+  "source": "fallback",
+  "notion": {
+    "dataSourceId": "collection://REEMPLAZAR-CON-ID-DE-NOTION",
+    "table": "AI Radar Sources",
+    "queryPolicy": "fresh Notion read once per search; cache fallback on failure; verify writes from create/update responses"
+  },
+  "groups": {
+    "fuente_oficial": [],
+    "repo_tecnico": [],
+    "comunidad": [],
+    "medio_secundario": []
+  }
+}

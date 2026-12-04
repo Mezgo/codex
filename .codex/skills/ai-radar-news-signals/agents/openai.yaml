@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Radar News Signals"
+  short_description: "Busca y guarda señales IA enriquecidas."
+  default_prompt: "Use $ai-radar-news-signals to run a multi-agent AI news search and save enriched AI Radar signals."

@@ -51,6 +51,14 @@ El repo ya conserva senales diarias como fixtures JSON y agrega una ruta server-
 - Migracion Supabase: `supabase/migrations/0001_initial_ai_radar.sql`.
 - Guia de setup: `docs/supabase-persistence.md`.
 
+## Skill de noticias y catálogo de fuentes
+
+La copia versionada de la skill está en `.codex/skills/ai-radar-news-signals/`.
+Codex puede descubrirla como skill del proyecto al iniciar una sesión en este repositorio.
+La skill usa Notion como catálogo principal y `config/sources.json` como caché local.
+Consulta [la guía de fuentes](docs/ai-radar-sources.md) para configurar Notion,
+regenerar la caché e instalar la skill globalmente en WSL si la necesitas fuera del repo.
+
 ## Stack Objetivo
 
 El stack debe mantenerse simple para que el foco del curso sea Codex, no el framework.
