@@ -1,5 +1,4 @@
-import { loadSignals, FIXTURE_URL } from "./data/load-signals.mjs";
-import { selectFixtureUrl } from "./data/select-fixture.mjs";
+import { loadSignals, LATEST_SIGNALS_URL } from "./data/load-signals.mjs";
 import { normalizeSignals } from "./domain/normalize-signal.mjs";
 import { filterSignals } from "./domain/filter-signals.mjs";
 import { sourceCategoryLabel } from "./domain/source-category.mjs";
@@ -234,7 +233,7 @@ function renderSignals(items, page) {
 
   elements.container.innerHTML = `
     <table class="signals-table">
-      <caption class="visually-hidden">Ranking de señales del fixture local</caption>
+      <caption class="visually-hidden">Ranking de señales</caption>
       <thead>
         <tr>
           <th scope="col">Posición</th>
@@ -256,10 +255,10 @@ function renderLoading() {
   elements.container.innerHTML = `
     <div class="state-message" role="status">
       <span class="loading-dot" aria-hidden="true"></span>
-      <p>Cargando señales locales…</p>
+      <p>Cargando la última ejecución…</p>
     </div>
   `;
-  elements.appStatus.textContent = "Cargando el fixture local declarado.";
+  elements.appStatus.textContent = "Cargando la última ejecución disponible.";
   elements.resultSummary.textContent = "Cargando señales para el ranking…";
   renderPagination({ page: 1, total: 0, totalPages: 1 });
 }
@@ -273,7 +272,7 @@ function renderError() {
       <button class="button button-primary" type="button" data-action="retry">Reintentar</button>
     </div>
   `;
-  elements.appStatus.textContent = "La carga del fixture local falló.";
+  elements.appStatus.textContent = "La carga de la API local falló.";
   elements.resultSummary.textContent = "No hay resultados disponibles hasta reintentar.";
   renderPagination({ page: 1, total: 0, totalPages: 1 });
 }
@@ -321,7 +320,7 @@ function render() {
 
   elements.container.setAttribute("aria-busy", "false");
   elements.exportButton.disabled = visiblePage.items.length === 0;
-  elements.appStatus.textContent = `Datos de fixture local: ${state.provenance?.path || FIXTURE_URL}. Puntuaciones calculadas en esta interfaz.`;
+  elements.appStatus.textContent = `Datos de la API local: ${state.provenance?.generatedAt || LATEST_SIGNALS_URL}. Puntuaciones calculadas en esta interfaz.`;
   elements.resultSummary.textContent = visiblePage.total === 0
     ? "0 señales coinciden con los filtros."
     : `${visiblePage.total} señal${visiblePage.total === 1 ? "" : "es"}; mostrando ${((visiblePage.page - 1) * state.pageSize) + 1}–${((visiblePage.page - 1) * state.pageSize) + visiblePage.items.length}.`;
@@ -347,7 +346,7 @@ async function start() {
   render();
 
   try {
-    const result = await loadSignals(fetch, selectFixtureUrl(window.location.search));
+    const result = await loadSignals(fetch);
     state.signals = normalizeSignals(result.payload);
     state.provenance = result.provenance;
     state.phase = "success";
@@ -355,7 +354,7 @@ async function start() {
   } catch (error) {
     state.signals = [];
     state.provenance = null;
-    state.error = error instanceof Error ? error : new Error("No se pudo interpretar el fixture");
+    state.error = error instanceof Error ? error : new Error("No se pudo interpretar la respuesta de la API");
     state.phase = "error";
   }
 

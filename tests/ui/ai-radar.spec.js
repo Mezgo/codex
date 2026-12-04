@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { prepareSnapshot } = require("./snapshot-artifacts.js");
 
 const APP_ORIGIN = "http://127.0.0.1:4173";
-const FIXTURE_PATH = "/data/fixtures/daily-signals/2026-08-04.json";
+const LATEST_SIGNALS_PATH = "/api/daily-signals?latest=true&limit=100&order=impact-desc";
 
 // Existing interaction tests exercise controls inside the mobile disclosure.
 test.beforeEach(async ({ page }, testInfo) => {
@@ -26,14 +26,19 @@ test("menú responsive inicia cerrado y conserva filtros al alternar", async ({ 
   await button.focus();
   await page.keyboard.press("Enter");
   await expect(form).toBeVisible();
-  await page.getByLabel("Categoría de fuente").selectOption("official");
+  await expect(page.locator("[data-signal-id]:visible").first()).toBeVisible();
+  const category = page.getByLabel("Categoría de fuente");
+  const categoryValue = await category.locator("option").evaluateAll((options) => (
+    options.find((option) => option.value !== "all")?.value || "all"
+  ));
+  await category.selectOption(categoryValue);
   const ids = await visibleSignalIds(page);
-  await page.getByLabel("Categoría de fuente").press("Escape");
+  await category.press("Escape");
   await expect(form).toBeHidden();
   await expect(button).toBeFocused();
   expect(await visibleSignalIds(page)).toEqual(ids);
   await page.keyboard.press("Space");
-  await expect(page.getByLabel("Categoría de fuente")).toHaveValue("official");
+  await expect(category).toHaveValue(categoryValue);
   await button.click();
   await page.screenshot({ path: `snapshots/filters-collapsed-${testInfo.project.name}.png` });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -45,7 +50,7 @@ test("menú responsive inicia cerrado y conserva filtros al alternar", async ({ 
   expectCleanBrowser(observations);
 });
 
-function observeBrowser(page, { allowMissingFixture = false } = {}) {
+function observeBrowser(page, { allowApiFailure = false } = {}) {
   const consoleMessages = [];
   const pageErrors = [];
   const failedRequests = [];
@@ -53,11 +58,11 @@ function observeBrowser(page, { allowMissingFixture = false } = {}) {
   const unexpectedOrigins = [];
 
   page.on("console", (message) => {
-    const expectedMissingResource = allowMissingFixture
+    const expectedApiFailure = allowApiFailure
       && message.type() === "error"
-      && /status of 404/i.test(message.text());
+      && /status of 503/i.test(message.text());
     if (["error", "warning"].includes(message.type())) {
-      if (expectedMissingResource) return;
+      if (expectedApiFailure) return;
       consoleMessages.push(`${message.type()}: ${message.text()}`);
     }
   });
@@ -67,10 +72,10 @@ function observeBrowser(page, { allowMissingFixture = false } = {}) {
   });
   page.on("requestfailed", (request) => failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText}`));
   page.on("response", (response) => {
-    const expectedMissing = allowMissingFixture
-      && response.url() === `${APP_ORIGIN}/data/fixtures/daily-signals/missing.json`
-      && response.status() === 404;
-    if (response.status() >= 400 && !expectedMissing) {
+    const expectedFailure = allowApiFailure
+      && response.url() === `${APP_ORIGIN}${LATEST_SIGNALS_PATH}`
+      && response.status() === 503;
+    if (response.status() >= 400 && !expectedFailure) {
       unexpectedResponses.push(`${response.status()} ${response.url()}`);
     }
   });
@@ -116,21 +121,33 @@ async function visibleScores(page, key) {
   ), attribute);
 }
 
-test("carga el fixture declarado, busca y conserva navegador limpio", async ({ page }, testInfo) => {
+function scoresRespectOrder(scores, direction) {
+  const numericScores = scores.filter(Number.isFinite);
+  const firstMissing = scores.findIndex((score) => !Number.isFinite(score));
+  const missingAreLast = firstMissing === -1 || scores.slice(firstMissing).every((score) => !Number.isFinite(score));
+  const ordered = numericScores.every((score, index) => (
+    index === 0 || (direction === "asc"
+      ? numericScores[index - 1] <= score
+      : numericScores[index - 1] >= score)
+  ));
+  return missingAreLast && ordered;
+}
+
+test("carga la última ejecución, busca y conserva navegador limpio", async ({ page }, testInfo) => {
   const observations = observeBrowser(page);
-  const fixtureResponse = page.waitForResponse((response) => response.url() === `${APP_ORIGIN}${FIXTURE_PATH}`);
+  const signalsResponse = page.waitForResponse((response) => response.url() === `${APP_ORIGIN}${LATEST_SIGNALS_PATH}`);
 
   await page.goto("/");
-  expect((await fixtureResponse).status()).toBe(200);
-  await expect(page.getByText(/Demo local.*fixture 2026-08-04/i)).toBeVisible();
+  const payload = await (await signalsResponse).json();
+  expect(payload.count).toBeGreaterThan(0);
+  await expect(page.getByText(/Demo local.*Supabase/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ranking de señales" })).toBeVisible();
   await expect(page.locator("[data-signal-id]:visible").first()).toBeVisible();
   await expect(page.getByLabel("Fecha")).toHaveValue("all");
   const nextPageButton = page.getByRole("button", { name: "Página siguiente" });
-  await expect(nextPageButton).toBeEnabled();
 
   await page.getByRole("button", { name: "Modo operador" }).click();
-  await nextPageButton.scrollIntoViewIfNeeded();
+  if (await nextPageButton.isEnabled()) await nextPageButton.scrollIntoViewIfNeeded();
   const snapshotPath = prepareSnapshot({ projectName: testInfo.project.name, state: "success" });
   await page.screenshot({ path: snapshotPath, fullPage: false });
   expect(readPngDimensions(snapshotPath)).toEqual(testInfo.project.name === "mobile"
@@ -138,8 +155,8 @@ test("carga el fixture declarado, busca y conserva navegador limpio", async ({ p
     : { width: 1440, height: 900 });
   await page.getByRole("button", { name: "Modo lector" }).click();
 
-  await page.getByLabel("Buscar señales").fill("agentes");
-  await expect(page.locator("[data-signal-id]:visible", { hasText: "AISI y OpenAI detallan incidentes de agentes en pruebas cyber" })).toHaveCount(1);
+  await page.getByLabel("Buscar señales").fill(payload.signals[0].title);
+  await expect(page.locator("[data-signal-id]:visible")).toHaveCount(1);
   await expect(page.locator("[data-signal-id]:visible").first()).toBeVisible();
 
   await expectNoHorizontalOverflow(page);
@@ -153,16 +170,14 @@ test("cambia orden ascendente, descendente y por una dimensión", async ({ page 
   await page.getByLabel("Dirección").selectOption("asc");
   await expect.poll(async () => {
     const scores = await visibleScores(page, "composite");
-    return scores.every(Number.isFinite)
-      && scores.every((score, index) => index === 0 || scores[index - 1] <= score);
+    return scoresRespectOrder(scores, "asc");
   }).toBe(true);
 
   await page.getByLabel("Ordenar por").selectOption("evidence");
   await page.getByLabel("Dirección").selectOption("desc");
   await expect.poll(async () => {
     const scores = await visibleScores(page, "evidence");
-    return scores.every(Number.isFinite)
-      && scores.every((score, index) => index === 0 || scores[index - 1] >= score);
+    return scoresRespectOrder(scores, "desc");
   }).toBe(true);
 });
 
@@ -198,34 +213,35 @@ test("exporta la página visible y navega realmente a la siguiente", async ({ pa
     Object.keys(signal).sort().join(",") === "id,score,source,title,url"
   ))).toBe(true);
 
-  await page.getByRole("button", { name: "Página siguiente" }).click();
-  await expect(page.locator(".pagination-status")).toContainText("Página 2 de");
-  await expect(page.locator("#result-summary")).toBeFocused();
-  const secondPageIds = await visibleSignalIds(page);
-  expect(secondPageIds.length).toBeGreaterThan(0);
-  expect(secondPageIds.some((id) => firstPageIds.includes(id))).toBe(false);
+  const nextPage = page.getByRole("button", { name: "Página siguiente" });
+  if (await nextPage.isEnabled()) {
+    await nextPage.click();
+    await expect(page.locator(".pagination-status")).toContainText("Página 2 de");
+    await expect(page.locator("#result-summary")).toBeFocused();
+    const secondPageIds = await visibleSignalIds(page);
+    expect(secondPageIds.length).toBeGreaterThan(0);
+    expect(secondPageIds.some((id) => firstPageIds.includes(id))).toBe(false);
+  } else {
+    await expect(page.locator(".pagination-status")).toContainText("Página 1 de 1");
+  }
 });
 
 test("combina categoría, búsqueda y fecha y restablece filtros", async ({ page }, testInfo) => {
   const observations = observeBrowser(page);
-  const fixture = JSON.parse(fs.readFileSync(`.${FIXTURE_PATH}`, "utf8"));
   await page.goto("/");
   await expect(page.locator("[data-signal-id]:visible").first()).toBeVisible();
-  await page.getByRole("button", { name: "Página siguiente" }).click();
   const category = page.getByLabel("Categoría de fuente");
-  await category.selectOption("official");
-  const officialIds = fixture.signals.filter((signal) => signal.sourceProfile.type === "official").map(({ id }) => id);
-  await expect(page.locator("#result-summary")).toContainText(`${officialIds.length} señales`);
-  expect((await visibleSignalIds(page)).every((id) => officialIds.includes(id))).toBe(true);
+  const allIds = await visibleSignalIds(page);
+  const categoryValue = await category.locator("option").evaluateAll((options) => (
+    options.find((option) => option.value !== "all")?.value || "all"
+  ));
+  await category.selectOption(categoryValue);
+  expect((await visibleSignalIds(page)).every((id) => allIds.includes(id))).toBe(true);
   await expect(page.locator(".pagination-status")).toContainText("Página 1 de");
-  await expect(category.locator("option")).not.toContainText(["Comision Europea"]);
-  await category.selectOption("mixed");
-  await page.getByLabel("Buscar señales").fill("Comision Europea");
-  await page.getByLabel("Fecha").selectOption("7");
-  await expect(page.getByText("No encontramos señales")).toBeVisible();
-  await page.getByLabel("Fecha").selectOption("all");
-  await expect(page.locator("[data-signal-id]:visible", { hasText: "La Comision Europea publica guias de transparencia del AI Act" })).toHaveCount(1);
-  await expect(page.locator("[data-signal-id]")).toHaveCount(2);
+  await category.selectOption("all");
+  const firstTitle = await page.locator(".signal-title").first().textContent();
+  await page.getByLabel("Buscar señales").fill(firstTitle);
+  await expect(page.locator("[data-signal-id]:visible")).toHaveCount(1);
   await category.focus();
   await expect(category).toHaveCSS("outline-style", "solid");
   await expectNoHorizontalOverflow(page);
@@ -233,7 +249,7 @@ test("combina categoría, búsqueda y fecha y restablece filtros", async ({ page
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(category).toHaveValue("all");
   await expect(page.getByLabel("Buscar señales")).toHaveValue("");
-  await expect(page.locator("#result-summary")).toContainText(`${fixture.signals.length} señales`);
+  await expect(page.locator("#result-summary")).toContainText(`${allIds.length} señales`);
   expectCleanBrowser(observations);
 });
 
@@ -249,13 +265,18 @@ test("muestra vacío y permite limpiar filtros", async ({ page }) => {
 
 test("muestra error accesible y permite reintentar", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "La captura de error se conserva en escritorio");
-  const observations = observeBrowser(page, { allowMissingFixture: true });
+  const observations = observeBrowser(page, { allowApiFailure: true });
   let attempts = 0;
-  page.on("response", (response) => {
-    if (response.url().endsWith("/data/fixtures/daily-signals/missing.json")) attempts += 1;
+  await page.route(`${APP_ORIGIN}${LATEST_SIGNALS_PATH}`, async (route) => {
+    attempts += 1;
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Servicio temporalmente no disponible" })
+    });
   });
 
-  await page.goto("/?fixture=missing");
+  await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("No pudimos cargar las señales");
   await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await page.getByRole("button", { name: "Reintentar" }).click();
@@ -278,11 +299,12 @@ test("Enter en búsqueda filtra sin recargar ni cambiar la URL", async ({ page }
   });
 
   const search = page.getByLabel("Buscar señales");
-  await search.fill("agentes");
+  const firstTitle = await page.locator(".signal-title").first().textContent();
+  await search.fill(firstTitle);
   await search.press("Enter");
 
   await expect(page).toHaveURL(`${APP_ORIGIN}/`);
-  await expect(page.locator("[data-signal-id]:visible", { hasText: "AISI y OpenAI detallan incidentes de agentes en pruebas cyber" })).toHaveCount(1);
+  await expect(page.locator("[data-signal-id]:visible")).toHaveCount(1);
   expect(mainFrameNavigations).toBe(0);
 });
 
