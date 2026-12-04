@@ -7,6 +7,29 @@ const repository = require("../src/server/signal-repository");
 async function handleDailySignalsRequest(req, res, options = {}) {
   const env = options.env || process.env;
   const repo = options.repository || repository;
+  const url = parseRequestUrl(req);
+
+  if (req.method === "GET" && url.searchParams.get("latest") === "true") {
+    try {
+      const result = await repo.queryLatestDailySignals(
+        {
+          limit: url.searchParams.get("limit") || "5",
+          order: url.searchParams.get("order") || "impact-desc"
+        },
+        {
+          env,
+          supabaseClient: options.supabaseClient
+        }
+      );
+      const { query, ...publicResult } = result;
+      if (query) {
+        publicResult.query = { date: query.date };
+      }
+      return sendJson(res, 200, publicResult);
+    } catch (error) {
+      return sendJson(res, 500, { error: "Unable to load daily signals" });
+    }
+  }
 
   if (!isAuthorized(req, env)) {
     return sendJson(res, 401, { error: "Unauthorized" });
@@ -24,7 +47,6 @@ async function handleDailySignalsRequest(req, res, options = {}) {
     }
 
     if (req.method === "GET") {
-      const url = parseRequestUrl(req);
       const result = await repo.queryDailySignals(
         {
           day: url.searchParams.get("day"),

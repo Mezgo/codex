@@ -29,6 +29,13 @@ test("el servidor entrega el fixture diario", async () => {
   assert.equal(payload.generatedAt, "2026-08-05T00:15:06Z");
 });
 
+test("el servidor enruta la API de señales y conserva su autenticación", async () => {
+  const response = await fetch(`${origin}/api/daily-signals?day=2026-09-22`);
+
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Unauthorized" });
+});
+
 test("el servidor no expone archivos fuera de los recursos públicos", async () => {
   const response = await fetch(`${origin}/package.json`);
 

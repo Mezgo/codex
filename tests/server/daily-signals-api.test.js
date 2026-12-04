@@ -164,3 +164,62 @@ test("gets daily signals through the injected repository", async () => {
   assert.equal(res.statusCode, 200);
   assert.equal(JSON.parse(res.body).day, "2026-08-26");
 });
+
+test("gets the latest daily signals without exposing the bearer token", async () => {
+  const res = createResponse();
+
+  await handleDailySignalsRequest(
+    {
+      method: "GET",
+      headers: {},
+      url: "/api/daily-signals?latest=true&limit=1&order=impact-desc"
+    },
+    res,
+    {
+      env: { AI_RADAR_API_TOKEN: "secret" },
+      repository: {
+        queryLatestDailySignals: async (params) => {
+          assert.deepEqual(params, {
+            limit: "1",
+            order: "impact-desc"
+          });
+          return {
+            day: "2026-08-26",
+            order: "impact-desc",
+            limit: 1,
+            count: 1,
+            signals: validPayload.signals
+          };
+        }
+      }
+    }
+  );
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(JSON.parse(res.body).count, 1);
+});
+
+test("public latest response does not expose the original query prompt", async () => {
+  const res = createResponse();
+  await handleDailySignalsRequest(
+    { method: "GET", headers: {}, url: "/api/daily-signals?latest=true" },
+    res,
+    { repository: { queryLatestDailySignals: async () => ({
+      day: "2026-08-26", query: { date: "2026-08-26", prompt: "private prompt", language: "es", topics: ["agents"] }, signals: []
+    }) } }
+  );
+  const body = JSON.parse(res.body);
+  assert.equal(body.query.date, "2026-08-26");
+  assert.equal(Object.hasOwn(body.query, "prompt"), false);
+});
+
+test("public latest errors do not expose internal details", async () => {
+  const res = createResponse();
+  await handleDailySignalsRequest(
+    { method: "GET", headers: {}, url: "/api/daily-signals?latest=true" },
+    res,
+    { repository: { queryLatestDailySignals: async () => { throw new Error("internal secret details"); } } }
+  );
+  assert.equal(res.statusCode, 500);
+  assert.deepEqual(JSON.parse(res.body), { error: "Unable to load daily signals" });
+});

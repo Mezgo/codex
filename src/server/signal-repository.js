@@ -154,6 +154,43 @@ async function queryDailySignals(params, options = {}) {
   });
 }
 
+async function queryLatestDailySignals(params, options = {}) {
+  const limit = parseLimit(params.limit);
+  const order = parseOrder(params.order || "impact-desc");
+  const supabase = options.supabaseClient || createServerSupabaseClient(options.env);
+
+  const { data: run, error: runError } = await supabase
+    .from("daily_runs")
+    .select("id, run_date, prompt, language, topics")
+    .order("generated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  throwIfSupabaseError(runError);
+
+  if (!run) {
+    return {
+      day: null,
+      order,
+      limit,
+      count: 0,
+      signals: []
+    };
+  }
+
+  const { data: rows, error: signalsError } = await supabase
+    .from("signals")
+    .select("*")
+    .eq("run_id", run.id);
+  throwIfSupabaseError(signalsError);
+
+  return buildQueryResponse({
+    run,
+    signals: rows || [],
+    limit,
+    order
+  });
+}
+
 function buildQueryResponse({ run, signals, limit, order }) {
   const selectedSignals = sortSignalRows(signals, order)
     .slice(0, limit)
@@ -275,6 +312,7 @@ module.exports = {
   mapSignalRow,
   mapSignalSourceRows,
   queryDailySignals,
+  queryLatestDailySignals,
   saveDailySignals,
   sortSignalRows,
   validateDailySignals

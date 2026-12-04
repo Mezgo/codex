@@ -80,6 +80,8 @@ The request body must match `schemas/ai-radar-daily-signals.schema.json`. The AP
 
 `GET /api/daily-signals?day=YYYY-MM-DD&limit=5&order=impact-desc` also requires the bearer token and returns `day`, `order`, `limit`, `count`, `query`, and `signals`, matching the local query shape.
 
+`GET /api/daily-signals?latest=true` is an unauthenticated read used by the frontend. It returns the latest run's signals and date, but omits the original query prompt and other query metadata. The signal payloads themselves are visible to anyone who can reach this endpoint; use it only for signals intended for the endpoint's audience. Writes and date-specific reads still require the bearer token. The development server binds to localhost, while a deployed API may be publicly reachable.
+
 `SUPABASE_SERVICE_ROLE_KEY` is read only by server-side modules under `src/server/`; do not expose it in browser code, fixtures, or generated reports.
 
 ## Current Auth Boundaries
