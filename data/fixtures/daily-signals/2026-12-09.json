@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ai-radar.daily-signals",
+  "generatedAt": "2026-12-10T03:49:03Z",
+  "query": {
+    "date": "2026-12-09",
+    "prompt": "Busca y guarda las últimas noticias de inteligencia artificial en AI Radar, usando fuentes primarias.",
+    "language": "es",
+    "topics": [
+      "inteligencia artificial",
+      "agentes",
+      "seguridad",
+      "herramientas"
+    ]
+  },
+  "signals": [
+    {
+      "id": "ai2-specter3-embeddings-cientificos",
+      "title": "SPECTER3: embeddings para búsqueda científica y patentes",
+      "source": {
+        "name": "Ai2",
+        "url": "https://allenai.org/blog/specter3",
+        "publishedAt": "2026-12-08"
+      },
+      "sourceProfile": {
+        "type": "official",
+        "reasoningAgent": "fuente_oficial",
+        "confidence": "high"
+      },
+      "evidence": "Ai2 publicó SPECTER3, una familia de cuatro modelos de embeddings para documentos científicos y patentes, junto con SPECTER-Bench, datos y código de evaluación.",
+      "impact": {
+        "level": "high",
+        "summary": "Puede mejorar la recuperación de evidencia para asistentes de investigación, sujeto a pruebas con datos propios."
+      },
+      "action": "Comparar SPECTER3 con el recuperador actual y medir relevancia, latencia y costo.",
+      "status": "active",
+      "tags": [
+        "embeddings",
+        "investigacion",
+        "rag"
+      ]
+    },
+    {
+      "id": "ai2-molmoweb-2-agentes-visuales",
+      "title": "MolmoWeb 2: agentes visuales abiertos para navegar la web",
+      "source": {
+        "name": "Ai2",
+        "url": "https://allenai.org/blog/molmoweb2",
+        "publishedAt": "2026-12-02"
+      },
+      "sourceProfile": {
+        "type": "official",
+        "reasoningAgent": "fuente_oficial",
+        "confidence": "high"
+      },
+      "evidence": "Ai2 presentó MolmoWeb 2, agentes visuales para navegación web, y publicó pesos y datos de entrenamiento para tres tamaños, de 4B a 27B.",
+      "impact": {
+        "level": "high",
+        "summary": "Ofrece un punto de partida abierto para estudiar agentes que operan interfaces visuales y tareas de varios pasos."
+      },
+      "action": "Evaluar el agente en un entorno controlado y medir éxito, costo y límites de seguridad.",
+      "status": "active",
+      "tags": [
+        "agentes",
+        "navegador",
+        "modelos-abiertos"
+      ]
+    },
+    {
+      "id": "openai-codex-respuesta-vulnerabilidades",
+      "title": "OpenAI describe el uso de Codex en respuesta a vulnerabilidades",
+      "source": {
+        "name": "OpenAI",
+        "url": "https://openai.com/index/vulnerability-response-with-ai/",
+        "publishedAt": "2026-12-08"
+      },
+      "sourceProfile": {
+        "type": "official",
+        "reasoningAgent": "fuente_oficial",
+        "confidence": "high"
+      },
+      "evidence": "OpenAI informó que utilizó Codex con investigadores para analizar el alcance de una vulnerabilidad en software de Microsoft y probar protecciones en entornos controlados.",
+      "impact": {
+        "level": "high",
+        "summary": "La IA puede apoyar el análisis de impacto y las mitigaciones de seguridad bajo supervisión humana."
+      },
+      "action": "Revisar los avisos de Microsoft aplicables y evaluar el análisis en un laboratorio aislado.",
+      "status": "active",
+      "tags": [
+        "seguridad",
+        "codex",
+        "agentes"
+      ]
+    },
+    {
+      "id": "anthropic-openai-criptografia-poscuantica",
+      "title": "Anthropic y OpenAI informan debilidades en criptografía",
+      "source": {
+        "name": "Anthropic",
+        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+        "publishedAt": "2026-12-05"
+      },
+      "sourceProfile": {
+        "type": "official",
+        "reasoningAgent": "fuente_oficial",
+        "confidence": "high"
+      },
+      "evidence": "Las empresas informaron debilidades matemáticas detectadas al probar modelos no publicados; indicaron que no afectan los estándares poscuánticos de NIST ni representan una amenaza inmediata para el público.",
+      "impact": {
+        "level": "high",
+        "summary": "La noticia refuerza la planificación de la migración criptográfica, sin concluir que los estándares poscuánticos estén comprometidos."
+      },
+      "action": "Inventariar algoritmos y dependencias y revisar la guía oficial de migración.",
+      "status": "active",
+      "tags": [
+        "seguridad",
+        "criptografia",
+        "ia"
+      ]
+    },
+    {
+      "id": "huggingface-ssh-poscuantico",
+      "title": "Hugging Face rota claves SSH y ofrece intercambio poscuántico",
+      "source": {
+        "name": "Hugging Face",
+        "url": "https://huggingface.co/blog/ssh-post-quantum",
+        "publishedAt": "2026-12-08"
+      },
+      "sourceProfile": {
+        "type": "official",
+        "reasoningAgent": "fuente_oficial",
+        "confidence": "high"
+      },
+      "evidence": "Hugging Face anunció la rotación de claves SSH del servidor para el 9 de diciembre y soporte de intercambio híbrido poscuántico; HTTPS y los tokens no se ven afectados.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Los flujos de Git y automatización que fijan claves SSH pueden necesitar actualizar sus registros de hosts."
+      },
+      "action": "Verificar las claves oficiales y actualizar de forma autenticada los hosts conocidos en CI.",
+      "status": "active",
+      "tags": [
+        "hugging-face",
+        "seguridad",
+        "infraestructura"
+      ]
+    }
+  ]
+}
