@@ -223,3 +223,40 @@ test("public latest errors do not expose internal details", async () => {
   assert.equal(res.statusCode, 500);
   assert.deepEqual(JSON.parse(res.body), { error: "Unable to load daily signals" });
 });
+
+test("public latest failures emit a safe diagnostic without error messages or credentials", async () => {
+  const res = createResponse();
+  const logs = [];
+  const error = new Error("sensitive token or database response");
+  error.code = "ECONNREFUSED";
+  await handleDailySignalsRequest(
+    { method: "GET", headers: {}, url: "/api/daily-signals?latest=true" },
+    res,
+    {
+      repository: { queryLatestDailySignals: async () => { throw error; } },
+      logger: { error: (entry) => logs.push(entry) }
+    }
+  );
+  assert.equal(res.statusCode, 500);
+  assert.deepEqual(logs, [{ event: "daily_signals_latest_failed", category: "connection_refused", stage: "unknown" }]);
+  assert.equal(JSON.stringify(logs).includes("sensitive"), false);
+});
+
+test("latest read identifies the failed database step without exposing its message", async () => {
+  const res = createResponse();
+  const logs = [];
+  const query = {
+    select() { return this; },
+    order() { return this; },
+    limit() { return this; },
+    async maybeSingle() { return { data: null, error: { message: "secret details", code: "42501" } }; }
+  };
+  await handleDailySignalsRequest(
+    { method: "GET", headers: {}, url: "/api/daily-signals?latest=true" },
+    res,
+    { supabaseClient: { from: () => query }, logger: { error: (entry) => logs.push(entry) } }
+  );
+  assert.equal(res.statusCode, 500);
+  assert.deepEqual(logs, [{ event: "daily_signals_latest_failed", category: "database_permission", stage: "find_latest_run" }]);
+  assert.equal(JSON.stringify(logs).includes("secret details"), false);
+});

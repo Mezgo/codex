@@ -60,59 +60,19 @@ function mapSignalSourceRows(signal) {
 async function saveDailySignals(payload, options = {}) {
   validateDailySignals(payload);
   const supabase = options.supabaseClient || createServerSupabaseClient(options.env);
-
-  const { data: run, error: runError } = await supabase
-    .from("daily_runs")
-    .upsert(mapDailyRunRow(payload), { onConflict: "run_date,prompt" })
-    .select("id")
-    .single();
-  throwIfSupabaseError(runError);
-
-  let signalsInserted = 0;
-  let signalsUpdated = 0;
-  let sourcesInserted = 0;
-
-  for (const signal of payload.signals) {
-    const { data: existing, error: existingError } = await supabase
-      .from("signals")
-      .select("id")
-      .eq("id", signal.id)
-      .maybeSingle();
-    throwIfSupabaseError(existingError);
-
-    const { error: signalError } = await supabase
-      .from("signals")
-      .upsert(mapSignalRow(run.id, signal), { onConflict: "id" });
-    throwIfSupabaseError(signalError);
-
-    if (existing) {
-      signalsUpdated += 1;
-    } else {
-      signalsInserted += 1;
-    }
-
-    const { error: deleteError } = await supabase
-      .from("signal_sources")
-      .delete()
-      .eq("signal_id", signal.id);
-    throwIfSupabaseError(deleteError);
-
-    const sourceRows = mapSignalSourceRows(signal);
-    if (sourceRows.length > 0) {
-      const { error: sourceError } = await supabase
-        .from("signal_sources")
-        .insert(sourceRows);
-      throwIfSupabaseError(sourceError);
-      sourcesInserted += sourceRows.length;
-    }
+  const { data, error } = await supabase.rpc("insert_daily_signals_atomic", {
+    p_run: mapDailyRunRow(payload),
+    p_signals: payload.signals.map((signal) => ({
+      row: mapSignalRow(null, signal),
+      sources: mapSignalSourceRows(signal)
+    }))
+  });
+  if (error) {
+    const failure = new Error(error.code === "23505" ? "Daily signals conflict" : "Unable to save daily signals");
+    failure.code = error.code;
+    throw failure;
   }
-
-  return {
-    runId: run.id,
-    signalsInserted,
-    signalsUpdated,
-    sourcesInserted
-  };
+  return data;
 }
 
 async function queryDailySignals(params, options = {}) {
@@ -159,13 +119,12 @@ async function queryLatestDailySignals(params, options = {}) {
   const order = parseOrder(params.order || "impact-desc");
   const supabase = options.supabaseClient || createServerSupabaseClient(options.env);
 
-  const { data: run, error: runError } = await supabase
+  const run = await latestReadStep("find_latest_run", () => supabase
     .from("daily_runs")
-    .select("id, run_date, prompt, language, topics")
+    .select("id, run_date, generated_at, prompt, language, topics")
     .order("generated_at", { ascending: false })
     .limit(1)
-    .maybeSingle();
-  throwIfSupabaseError(runError);
+    .maybeSingle());
 
   if (!run) {
     return {
@@ -177,18 +136,28 @@ async function queryLatestDailySignals(params, options = {}) {
     };
   }
 
-  const { data: rows, error: signalsError } = await supabase
+  const rows = await latestReadStep("read_signals", () => supabase
     .from("signals")
     .select("*")
-    .eq("run_id", run.id);
-  throwIfSupabaseError(signalsError);
+    .eq("run_id", run.id));
 
-  return buildQueryResponse({
-    run,
-    signals: rows || [],
-    limit,
-    order
-  });
+  return {
+    ...buildQueryResponse({ run, signals: rows || [], limit, order }),
+    generatedAt: run.generated_at || null
+  };
+}
+
+async function latestReadStep(stage, operation) {
+  try {
+    const { data, error } = await operation();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    const wrapped = new Error("Latest signals read failed");
+    wrapped.diagnosticStage = stage;
+    wrapped.code = error?.code || error?.cause?.code;
+    throw wrapped;
+  }
 }
 
 function buildQueryResponse({ run, signals, limit, order }) {

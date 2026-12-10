@@ -1,4 +1,4 @@
-import { loadSignals, LATEST_SIGNALS_URL } from "./data/load-signals.mjs";
+import { loadSignals } from "./data/load-signals.mjs";
 import { normalizeSignals } from "./domain/normalize-signal.mjs";
 import { filterSignals } from "./domain/filter-signals.mjs";
 import { sourceCategoryLabel } from "./domain/source-category.mjs";
@@ -320,7 +320,10 @@ function render() {
 
   elements.container.setAttribute("aria-busy", "false");
   elements.exportButton.disabled = visiblePage.items.length === 0;
-  elements.appStatus.textContent = `Datos de la API local: ${state.provenance?.generatedAt || LATEST_SIGNALS_URL}. Puntuaciones calculadas en esta interfaz.`;
+  const day = state.provenance?.day || "Sin dato";
+  const generatedAt = state.provenance?.generatedAt;
+  const generation = generatedAt && generatedAt !== day ? ` Generada: ${generatedAt}.` : "";
+  elements.appStatus.textContent = `Datos de la API local: ${day}.${generation} Puntuaciones calculadas en esta interfaz.`;
   elements.resultSummary.textContent = visiblePage.total === 0
     ? "0 señales coinciden con los filtros."
     : `${visiblePage.total} señal${visiblePage.total === 1 ? "" : "es"}; mostrando ${((visiblePage.page - 1) * state.pageSize) + 1}–${((visiblePage.page - 1) * state.pageSize) + visiblePage.items.length}.`;

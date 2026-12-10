@@ -27,6 +27,13 @@ async function handleDailySignalsRequest(req, res, options = {}) {
       }
       return sendJson(res, 200, publicResult);
     } catch (error) {
+      const logger = options.logger || console;
+      logger.error({
+        event: "daily_signals_latest_failed",
+        category: diagnosticCategory(error),
+        stage: ["find_latest_run", "read_signals"].includes(error?.diagnosticStage)
+          ? error.diagnosticStage : "unknown"
+      });
       return sendJson(res, 500, { error: "Unable to load daily signals" });
     }
   }
@@ -69,8 +76,23 @@ async function handleDailySignalsRequest(req, res, options = {}) {
         details: error.errors
       });
     }
+    if (error.code === "23505") {
+      return sendJson(res, 409, { error: "Daily run or signal already exists" });
+    }
     return sendJson(res, 500, { error: error.message });
   }
+}
+
+function diagnosticCategory(error) {
+  const codes = {
+    ECONNREFUSED: "connection_refused",
+    ECONNRESET: "connection_reset",
+    ETIMEDOUT: "connection_timeout",
+    ENOTFOUND: "dns_failure",
+    "42501": "database_permission"
+  };
+  const code = [error?.code, error?.cause?.code].find((value) => Object.hasOwn(codes, value));
+  return code ? codes[code] : "unknown";
 }
 
 function isAuthorized(req, env = process.env) {

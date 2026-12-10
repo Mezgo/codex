@@ -26,3 +26,12 @@ test("loadSignals traduce una respuesta HTTP fallida", async () => {
 
   await assert.rejects(() => loadSignals(fetchImpl), /No se pudo cargar las señales de la API \(404\)/);
 });
+
+test("loadSignals conserva la fecha y la hora de generación cuando están disponibles", async () => {
+  const result = await loadSignals(async () => ({
+    ok: true,
+    json: async () => ({ day: "2026-08-04", generatedAt: "2026-08-05T00:15:06Z", signals: [] })
+  }));
+  assert.equal(result.provenance.day, "2026-08-04");
+  assert.equal(result.provenance.generatedAt, "2026-08-05T00:15:06Z");
+});

@@ -12,7 +12,8 @@ export async function loadSignals(fetchImpl = fetch, url = LATEST_SIGNALS_URL) {
     provenance: {
       kind: "api",
       path: url,
-      generatedAt: payload.query?.date || payload.day || "Sin dato"
+      day: payload.query?.date || payload.day || "Sin dato",
+      generatedAt: payload.generatedAt || payload.query?.date || payload.day || "Sin dato"
     }
   };
 }
