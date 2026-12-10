@@ -67,6 +67,10 @@ supabase db lint
 supabase db push
 ```
 
+## Testing
+
+`npm run test:ui` uses the declared daily fixture to exercise frontend controls without contacting Supabase. It does not verify the database connection. `npm run test:integration` is a separate read-only browser test: it starts its own server on port 4174, requests the real latest-run API, checks its response and verifies that the frontend displays the returned data (or the empty state). The integration test requires a configured `.env`, network access, a reachable Supabase project and an available port 4174. It fails on connection or configuration errors rather than silently substituting fixture data. `npm run test:all` runs the isolated UI suite; run the integration command explicitly when checking the real connection. Test screenshots are written under `test-results/`, not the versioned `snapshots/` directory.
+
 ## API
 
 `POST /api/daily-signals` requires:

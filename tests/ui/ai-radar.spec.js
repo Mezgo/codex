@@ -4,9 +4,21 @@ const { prepareSnapshot } = require("./snapshot-artifacts.js");
 
 const APP_ORIGIN = "http://127.0.0.1:4173";
 const LATEST_SIGNALS_PATH = "/api/daily-signals?latest=true&limit=100&order=impact-desc";
+const fixture = require("../../data/fixtures/daily-signals/2026-08-04.json");
+const fixtureResponse = {
+  day: fixture.query.date,
+  count: fixture.signals.length,
+  query: { date: fixture.query.date },
+  signals: fixture.signals
+};
 
 // Existing interaction tests exercise controls inside the mobile disclosure.
 test.beforeEach(async ({ page }, testInfo) => {
+  await page.route(`${APP_ORIGIN}${LATEST_SIGNALS_PATH}`, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(fixtureResponse)
+  }));
   if (testInfo.project.name !== "mobile" || testInfo.title.includes("menú responsive")) return;
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {
@@ -40,7 +52,7 @@ test("menú responsive inicia cerrado y conserva filtros al alternar", async ({ 
   await page.keyboard.press("Space");
   await expect(category).toHaveValue(categoryValue);
   await button.click();
-  await page.screenshot({ path: `snapshots/filters-collapsed-${testInfo.project.name}.png` });
+  await page.screenshot({ path: testInfo.outputPath("filters-collapsed.png") });
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(button).toBeHidden();
   await expect(form).toBeVisible();
@@ -148,7 +160,7 @@ test("carga la última ejecución, busca y conserva navegador limpio", async ({ 
 
   await page.getByRole("button", { name: "Modo operador" }).click();
   if (await nextPageButton.isEnabled()) await nextPageButton.scrollIntoViewIfNeeded();
-  const snapshotPath = prepareSnapshot({ projectName: testInfo.project.name, state: "success" });
+  const snapshotPath = prepareSnapshot({ projectName: testInfo.project.name, state: "success", root: testInfo.outputDir });
   await page.screenshot({ path: snapshotPath, fullPage: false });
   expect(readPngDimensions(snapshotPath)).toEqual(testInfo.project.name === "mobile"
     ? { width: 390, height: 844 }
@@ -231,12 +243,14 @@ test("combina categoría, búsqueda y fecha y restablece filtros", async ({ page
   await page.goto("/");
   await expect(page.locator("[data-signal-id]:visible").first()).toBeVisible();
   const category = page.getByLabel("Categoría de fuente");
-  const allIds = await visibleSignalIds(page);
+  const total = fixture.signals.length;
   const categoryValue = await category.locator("option").evaluateAll((options) => (
     options.find((option) => option.value !== "all")?.value || "all"
   ));
   await category.selectOption(categoryValue);
-  expect((await visibleSignalIds(page)).every((id) => allIds.includes(id))).toBe(true);
+  const categoryIds = fixture.signals.filter((signal) => signal.sourceProfile?.type === categoryValue).map(({ id }) => id);
+  expect(categoryIds.length).toBeGreaterThan(0);
+  expect((await visibleSignalIds(page)).every((id) => categoryIds.includes(id))).toBe(true);
   await expect(page.locator(".pagination-status")).toContainText("Página 1 de");
   await category.selectOption("all");
   const firstTitle = await page.locator(".signal-title").first().textContent();
@@ -245,11 +259,11 @@ test("combina categoría, búsqueda y fecha y restablece filtros", async ({ page
   await category.focus();
   await expect(category).toHaveCSS("outline-style", "solid");
   await expectNoHorizontalOverflow(page);
-  await page.screenshot({ path: `snapshots/source-category-${testInfo.project.name}.png`, fullPage: false });
+  await page.screenshot({ path: testInfo.outputPath("source-category.png"), fullPage: false });
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(category).toHaveValue("all");
   await expect(page.getByLabel("Buscar señales")).toHaveValue("");
-  await expect(page.locator("#result-summary")).toContainText(`${allIds.length} señales`);
+  await expect(page.locator("#result-summary")).toContainText(`${total} señales`);
   expectCleanBrowser(observations);
 });
 
@@ -285,7 +299,7 @@ test("muestra error accesible y permite reintentar", async ({ page }, testInfo) 
   await expect(page.locator("#result-summary")).toBeFocused();
   await expectNoHorizontalOverflow(page);
   expectCleanBrowser(observations);
-  const snapshotPath = prepareSnapshot({ projectName: testInfo.project.name, state: "error" });
+  const snapshotPath = prepareSnapshot({ projectName: testInfo.project.name, state: "error", root: testInfo.outputDir });
   await page.screenshot({ path: snapshotPath, fullPage: false });
   expect(readPngDimensions(snapshotPath)).toEqual({ width: 1440, height: 900 });
 });
