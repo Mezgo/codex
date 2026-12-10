@@ -20,9 +20,15 @@ description: Convert recent artificial intelligence news into structured and opt
    - `action`: a practical next step for builders.
 9. If the user asks to save the search, produce the daily JSON payload first and delegate persistence to `guardar-senales-airadar`. Search agents must not write directly to Supabase.
 
+### Preserve the full request across handoffs
+
+Before starting, determine whether the complete user request or earlier authorized task includes saving the results. A quoted search phrase within a larger request does not cancel the surrounding request to persist. Carry the original request, the explicit save intent, destination and any test or no-write constraints into each new CLI invocation or coordinating agent; do not delegate only the quoted search phrase and assume the other process inherited context. Child search agents remain read-only; the coordinator hands the completed payload to persistence. If the available input is only a standalone search with no request to save, search without persisting. Report the actual save result or failure; never claim persistence based only on search results.
+
 ## Standard Agent Workflow
 
 Use this standardized multi-agent process whenever the user asks to search for new information to add to AI Radar, asks to save a daily search, or asks for a full radar update. If multi-agent tools are unavailable, do the same stages locally and state that agents could not be spawned.
+
+If spawning fails (including `no rollout found` in an ephemeral Codex CLI session), do not claim that subagents ran. State the failure and whether the fallback was parallel tool calls or sequential work. Continue with permitted local tools, respecting the user's request and persistence intent. If a non-ephemeral session is available, it may be used for a new run with the full original request; do not assume this resolves every CLI failure.
 
 ### Source configuration
 
