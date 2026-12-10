@@ -6,6 +6,7 @@
   "scripts": {
     "check:supabase": "node scripts/check-supabase-readiness.js",
     "dev": "node scripts/serve-frontend.js",
+    "search:news": "node scripts/run-news-search.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "test:all": "npm test && npm run test:python && npm run test:domain && npm run test:ui-unit && npm run test:ui",
     "test:domain": "node --test \"tests/domain/*.test.mjs\"",

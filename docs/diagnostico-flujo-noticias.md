@@ -14,6 +14,22 @@ copia global, hay que mantenerla sincronizada como indica `docs/ai-radar-sources
 Estas reglas no pueden recuperar un contexto que se omitió antes de iniciar otra
 sesión; el componente que lance esa sesión debe enviar la solicitud completa.
 
+Si se necesita una sesión independiente de Codex, el punto de entrada del proyecto
+es `npm run --silent search:news` desde la raíz del proyecto. Recibe por entrada estándar un objeto JSON
+con la solicitud completa, una decisión explícita de persistencia y, cuando existan,
+las restricciones. Por ejemplo, para solo buscar:
+
+```json
+{"request":"Busca noticias de IA","persistence":"none","constraints":[]}
+```
+
+Para una tarea que también solicita guardar, se usa `"persistence":"supabase"`.
+El lanzador envía el contenido a `codex exec -` sin interpretarlo como un comando
+de shell y rechaza entradas sin una decisión explícita. No incluyas credenciales en
+la solicitud. La responsabilidad de aportar el contexto completo sigue siendo de
+quien llama al lanzador: ninguna herramienta puede recuperar instrucciones que no
+recibió.
+
 Para comprobar la escritura y lectura de la API sin modificar Supabase real:
 
 ```bash

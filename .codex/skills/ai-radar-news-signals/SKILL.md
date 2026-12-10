@@ -24,6 +24,8 @@ description: Convert recent artificial intelligence news into structured and opt
 
 Before starting, determine whether the complete user request or earlier authorized task includes saving the results. A quoted search phrase within a larger request does not cancel the surrounding request to persist. Carry the original request, the explicit save intent, destination and any test or no-write constraints into each new CLI invocation or coordinating agent; do not delegate only the quoted search phrase and assume the other process inherited context. Child search agents remain read-only; the coordinator hands the completed payload to persistence. If the available input is only a standalone search with no request to save, search without persisting. Report the actual save result or failure; never claim persistence based only on search results.
 
+When a separate Codex CLI session is needed for AI Radar, launch it from the project root through `npm run --silent search:news` and provide its JSON input on stdin: `request` must contain the entire original user task, `persistence` must explicitly be `supabase` or `none`, and `constraints` carries applicable restrictions. Do not invoke `codex exec` directly with only a quoted subtask. The launcher cannot recover context that its caller omitted; if the full task or persistence decision is unknown, stop and clarify rather than guess. Do not put secrets in this input.
+
 ## Standard Agent Workflow
 
 Use this standardized multi-agent process whenever the user asks to search for new information to add to AI Radar, asks to save a daily search, or asks for a full radar update. If multi-agent tools are unavailable, do the same stages locally and state that agents could not be spawned.
