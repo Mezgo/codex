@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ai-radar.daily-signals",
+  "generatedAt": "2026-12-10T18:22:19.278347Z",
+  "query": {
+    "date": "2026-12-10",
+    "prompt": "Busca noticias recientes reales de IA considerando las fuentes activas de AI Radar, incluida Google Research Blog. Guarda las señales nuevas en Supabase y verifica que aparezcan en el frontend.",
+    "language": "es",
+    "topics": [
+      "artificial intelligence"
+    ]
+  },
+  "signals": [
+    {
+      "id": "google-medgemma-2",
+      "title": "Google presenta MedGemma 2",
+      "source": {
+        "name": "Google Research",
+        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+        "publishedAt": "2026-12-03"
+      },
+      "evidence": "Google presentó MedGemma 2, modelos abiertos para desarrolladores de IA sanitaria con capacidades de uso de herramientas.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Permite explorar aplicaciones sanitarias especializadas con modelos abiertos, sujetas a validación clínica."
+      },
+      "action": "Evaluar el modelo con datos adecuados y supervisión profesional antes de cualquier uso sanitario.",
+      "status": "active",
+      "tags": [
+        "salud",
+        "modelos-abiertos"
+      ]
+    },
+    {
+      "id": "google-commitment-tuning",
+      "title": "Google explora entrenamiento de razonamiento sin trazas anotadas",
+      "source": {
+        "name": "Google Research",
+        "url": "https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/",
+        "publishedAt": "2026-12-04"
+      },
+      "evidence": "Google describe commitment tuning para entrenar razonamiento a partir de pares de preguntas y respuestas sin trazas anotadas.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Puede reducir la dependencia de trazas de razonamiento anotadas en experimentos de entrenamiento."
+      },
+      "action": "Revisar el método y evaluar su rendimiento en tareas propias de preguntas y respuestas.",
+      "status": "active",
+      "tags": [
+        "razonamiento",
+        "entrenamiento"
+      ]
+    },
+    {
+      "id": "ai2-molmo-3",
+      "title": "Ai2 presenta Molmo 3 para comprensión espacial",
+      "source": {
+        "name": "Ai2",
+        "url": "https://allenai.org/blog/molmo3",
+        "publishedAt": "2026-12-03"
+      },
+      "evidence": "Ai2 presentó modelos visuales Molmo 3 de 4B y 8B con pesos, datos y código abiertos.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Ofrece herramientas abiertas para investigar comprensión visual y razonamiento espacial."
+      },
+      "action": "Evaluar los modelos con imágenes propias y medir calidad y recursos.",
+      "status": "active",
+      "tags": [
+        "vision",
+        "modelos-abiertos"
+      ]
+    },
+    {
+      "id": "ai2-dr-tulu-2",
+      "title": "Ai2 presenta DR Tulu 2 para investigación automatizada",
+      "source": {
+        "name": "Ai2",
+        "url": "https://allenai.org/blog/dr-tulu2",
+        "publishedAt": "2026-12-01"
+      },
+      "evidence": "Ai2 presentó DR Tulu 2, un agente abierto de investigación, y el marco DR-Anything para entornos simulados.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Facilita estudiar agentes de investigación y sus entornos de entrenamiento."
+      },
+      "action": "Revisar código y datos y probar el agente en tareas acotadas.",
+      "status": "active",
+      "tags": [
+        "agentes",
+        "investigacion"
+      ]
+    },
+    {
+      "id": "qwen-4-hugging-face",
+      "title": "Qwen 4 incorpora capacidades multimodales",
+      "source": {
+        "name": "Hugging Face",
+        "url": "https://huggingface.co/blog/qwen4",
+        "publishedAt": "2026-12-04"
+      },
+      "evidence": "El equipo presenta Qwen 4 como modelo multimodal capaz de procesar texto, imágenes y video, con pesos bajo licencia Apache 2.0.",
+      "impact": {
+        "level": "medium-high",
+        "summary": "Amplía las opciones de modelos multimodales para despliegue propio."
+      },
+      "action": "Evaluar calidad, requisitos de memoria y licencia para el caso de uso.",
+      "status": "active",
+      "tags": [
+        "multimodal",
+        "modelos-abiertos"
+      ]
+    }
+  ]
+}

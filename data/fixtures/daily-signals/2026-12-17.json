@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ai-radar.daily-signals",
+  "generatedAt": "2026-12-17T20:30:00Z",
+  "query": {
+    "date": "2026-12-17",
+    "prompt": "Haz una búsqueda real de noticias recientes de inteligencia artificial y guarda las señales nuevas en el Supabase de AI Radar; verifica el resultado.",
+    "language": "es",
+    "topics": ["artificial intelligence", "agent security", "developer tools", "health AI"]
+  },
+  "signals": [
+    {
+      "id": "mlcommons-agentic-security-1-0-2026",
+      "title": "MLCommons lanza Agentic Security 1.0",
+      "source": {"name": "MLCommons", "url": "https://mlcommons.org/2026/12/agentic-security-1-0-launch/", "publishedAt": "2026-12-16"},
+      "evidence": "MLCommons publicó un benchmark autoservicio para evaluar agentes frente a seis clases de daño y cinco mecanismos de ataque. En sus pruebas iniciales, todos los sistemas evaluados fueron susceptibles a manipulaciones; el benchmark está disponible para miembros mediante Candela.",
+      "impact": {"level": "high", "summary": "Ofrece una forma concreta de medir riesgos de inyección y acciones no autorizadas en agentes, aunque sus resultados iniciales no equivalen a una tasa universal de fallo."},
+      "action": "Ejecutar pruebas de exfiltración y sabotaje con un agente propio en un entorno aislado; registrar éxito de la tarea legítima y del ataque.",
+      "status": "active",
+      "tags": ["agents", "security", "benchmark"],
+      "primarySourceValidation": {"status": "passed", "sourceType": "primary", "reason": "Anuncio fechado por la entidad que desarrolló el benchmark."}
+    },
+    {
+      "id": "huggingface-tokenizers-1-0-2026",
+      "title": "Hugging Face publica tokenizers 1.0.0",
+      "source": {"name": "Hugging Face", "url": "https://huggingface.co/blog/tokenizers-v1-release", "publishedAt": "2026-12-16"},
+      "evidence": "Hugging Face anunció tokenizers 1.0.0 y reportó hasta 50 veces más velocidad frente a 0.23, con IDs idénticos en el 99,99 % de las codificaciones de su estudio de paridad.",
+      "impact": {"level": "medium-high", "summary": "La mejora potencial de rendimiento puede reducir latencia de preparación de entradas; las diferencias de IDs restantes requieren revisión en modelos sensibles."},
+      "action": "Medir rendimiento y paridad de IDs con los tokenizadores, idiomas y plantillas de chat usados en producción antes de actualizar.",
+      "status": "active",
+      "tags": ["tokenization", "performance", "open-source"],
+      "primarySourceValidation": {"status": "passed", "sourceType": "primary", "reason": "Publicación fechada del mantenedor con metodología y resultados de paridad."}
+    },
+    {
+      "id": "huggingface-diffusers-js-preview-2026",
+      "title": "Diffusers.js lleva generación multimedia local al navegador",
+      "source": {"name": "Hugging Face", "url": "https://huggingface.co/blog/diffusersjs", "publishedAt": "2026-12-15"},
+      "evidence": "Hugging Face publicó una versión preliminar de Diffusers.js para generar imágenes, videos cortos y música en el navegador mediante WebGPU. La API puede cambiar y la primera carga descarga varios gigabytes de pesos.",
+      "impact": {"level": "medium-high", "summary": "Abre prototipos multimedia locales sin servidor, condicionados por compatibilidad WebGPU, memoria y tamaño de descarga."},
+      "action": "Probar un modelo compatible en dispositivos objetivo, fijar la versión preliminar y medir tiempo de descarga, memoria y latencia.",
+      "status": "monitor",
+      "tags": ["webgpu", "browser", "generative-media"],
+      "primarySourceValidation": {"status": "passed", "sourceType": "primary", "reason": "Anuncio técnico fechado del equipo que publica la biblioteca."}
+    },
+    {
+      "id": "anthropic-scaling-agents-research-2026",
+      "title": "Anthropic cuantifica cómo escalan los equipos de agentes",
+      "source": {"name": "Anthropic Institute", "url": "https://www.anthropic.com/institute/scaling-agents", "publishedAt": "2026-12-15"},
+      "evidence": "Anthropic reportó 14 pruebas internas de equipos de agentes con factores de escala entre 0,38 y 0,91 según la tarea; describió unos 43.000 agentes simultáneos en su plataforma interna más usada en octubre de 2026.",
+      "impact": {"level": "high", "summary": "Aporta una hipótesis medible para decidir cuándo paralelizar agentes; la ganancia depende de la divisibilidad de la tarea y los datos son internos."},
+      "action": "Comparar equipos de 1, 5 y 10 agentes en tareas propias y registrar tiempo, calidad, tokens y trabajo duplicado.",
+      "status": "monitor",
+      "tags": ["agents", "evaluation", "scaling"],
+      "primarySourceValidation": {"status": "passed", "sourceType": "primary", "reason": "Informe de investigación fechado por la organización que realizó las pruebas; resultados internos sin validación independiente."}
+    },
+    {
+      "id": "google-earth-ai-outbreak-resilience-2026",
+      "title": "Google Research prueba Earth AI para anticipar brotes",
+      "source": {"name": "Google Research Blog", "url": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/", "publishedAt": "2026-12-16"},
+      "evidence": "Google Research anunció acceso temprano para socios a capacidades experimentales de razonamiento geoespacial y pronóstico de brotes, evaluadas con colaboradores en ébola, dengue y datos de salud pública.",
+      "impact": {"level": "medium-high", "summary": "Los modelos geoespaciales pueden ayudar a priorizar vigilancia y recursos sanitarios, pero el acceso y la validación externa todavía son limitados."},
+      "action": "Si se trabaja en salud pública, solicitar acceso temprano y diseñar una evaluación retrospectiva local con datos autorizados y métricas epidemiológicas.",
+      "status": "monitor",
+      "tags": ["health-ai", "geospatial", "forecasting"],
+      "primarySourceValidation": {"status": "passed", "sourceType": "primary", "reason": "Artículo fechado de Google Research, creador de las capacidades descritas."}
+    }
+  ]
+}
