@@ -26,7 +26,7 @@ test('entrega a la CLI la solicitud completa, el guardado y las restricciones si
   const result = run(JSON.stringify({ request, persistence: 'supabase', constraints: ['Solo base local'] }));
   assert.equal(result.status, 0);
   const child = JSON.parse(result.stdout);
-  assert.deepEqual(child.args, ['exec', '-']);
+  assert.deepEqual(child.args, ['exec', '-c', 'sandbox_workspace_write.network_access=true', '-']);
   assert.ok(child.input.includes(request));
   assert.ok(child.input.includes('supabase'));
   assert.ok(child.input.includes('Solo base local'));

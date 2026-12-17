@@ -22,7 +22,7 @@ async function main() {
     : 'El usuario solicitó solo buscar: no guardes ni persistas los resultados.';
   const constraints = (task.constraints || []).map((item) => `- ${item}`).join('\n') || '- Ninguna adicional.';
   const prompt = `Usa la skill ai-radar-news-signals. La siguiente es la solicitud completa del usuario:\n\n${task.request}\n\nDecisión explícita de persistencia: ${task.persistence}\n${decision}\n\nRestricciones de la tarea:\n${constraints}\n\nSi alguna instrucción entra en conflicto, no supongas autorización para escribir; comunica la discrepancia.\n`;
-  const child = spawn('codex', ['exec', '-'], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const child = spawn('codex', ['exec', '-c', 'sandbox_workspace_write.network_access=true', '-'], { stdio: ['pipe', 'inherit', 'inherit'] });
   child.stdin.on('error', () => {});
   child.stdin.end(prompt);
   const code = await new Promise((resolve, reject) => {
